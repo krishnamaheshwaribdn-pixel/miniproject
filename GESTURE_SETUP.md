@@ -1,8 +1,8 @@
-# Chatbot ISL gesture typing
+# Chatbot gesture typing
 
-The gesture panel uses a YOLO11n hand detector (`%LOCALAPPDATA%\ChatbotGesture\yolo11n_hand_best.pt`) to locate hands, followed by a MobileNetV2 classifier trained on the [Indian Sign Language image dataset](https://github.com/ayesha-hannure/Indian-Sign-Language-dataset). The ISL dataset has 26 letter classes but no hand-box annotations, so it trains the classifier, not the YOLO detector. The YOLO hand detector is a separate model. The trained letter classifier and captured webcam samples are stored under `%LOCALAPPDATA%\ChatbotGesture\`.
+The gesture panel uses a YOLO11n hand detector (`models\yolo11n_hand_best.pt`) to locate hands, followed by a classifier trained from the local `dataset - Gesture Speech` folder and webcam samples. It types lowercase letters `a`, `b`, and `c`; the extra `nothing` class is used internally to reject background frames. Other folders in the dataset are ignored. The dataset trains the classifier, not the YOLO detector. The hand detector is a separate model and is not changed by classifier training.
 
-The classifier uses a centered 400-by-400 camera region (scaled proportionally from a 640-by-480 frame), resized to 160-by-160. The green square marks the classifier input; yellow boxes show YOLO hand detections. Keep the whole sign inside the green box. YOLO gates classification when it cannot find a hand. Lighting, hand orientation, camera quality, sign framing, and signer differences still affect accuracy; perfect recognition cannot be guaranteed.
+The classifier uses a centered 400-by-400 camera region (scaled proportionally from a 640-by-480 frame), resized to the model's input size. The green square marks the classifier input; yellow boxes show YOLO hand detections. Keep the whole sign inside the green box. YOLO gates classification when it cannot find a hand. A separate `nothing` class lets the classifier reject background frames when it has been trained with webcam samples; results still depend on lighting, framing, and the sample quality.
 
 ## Enable the AI chat
 
@@ -14,21 +14,9 @@ setx ANTHROPIC_API_KEY "your-anthropic-api-key"
 
 Do not commit or share the key. Close and restart Chatbot after setting it; Windows startup shortcuts only receive updated user environment variables after signing out and back in. API usage may incur charges according to your Anthropic account.
 
-## Automatic Windows startup
+## Start automatically
 
-The `start_chatbot.ps1` launcher starts `sign_server.py` when Windows signs in, waits for the model service, then opens Chatbot. On first browser use, allow camera access; later launches will start the camera automatically when browser permission remains granted. To stop automatic startup, remove the **Chatbot Gesture Control** shortcut from your Windows Startup folder.
-
-To install the startup shortcut, run this once in PowerShell from this folder:
-
-```powershell
-$startup = [Environment]::GetFolderPath('Startup')
-$shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut((Join-Path $startup 'Chatbot Gesture Control.lnk'))
-$shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$((Resolve-Path '.\start_chatbot.ps1').Path)`""
-$shortcut.WorkingDirectory = (Get-Location).Path
-$shortcut.Save()
-```
+Double-click `start_chatbot.bat` to start the local server, open Chatbot, and automatically start the camera. The first launch installs a **Chatbot Gesture Control** shortcut in your Windows Startup folder, so it also starts when you sign in. The browser may ask for camera permission the first time; allow it for automatic camera start on later launches. To disable sign-in startup, remove that shortcut from your Windows Startup folder.
 
 ## Manual start
 
@@ -41,22 +29,25 @@ python -m pip install -r requirements.txt
 python sign_server.py
 ```
 
-Open `http://127.0.0.1:5000` and allow camera access. Keep your whole hand inside the green input box, with fingers unobstructed, palm facing the camera, and a plain background. A sign is typed only when the prediction is confident and consistent across several frames; uncertain predictions are ignored. Each different sign types once; return to neutral before repeating the same sign. The ISL model recognizes letters a-z; use the keyboard for spaces and deletion.
+Open `http://127.0.0.1:5000` and allow camera access. Keep your whole hand inside the green input box, with fingers unobstructed, palm facing the camera, and a plain background. A sign is typed only when the prediction is confident and consistent across several frames; uncertain predictions are ignored. Each different sign types once; return to neutral before repeating the same sign. The classifier recognizes letters a-c; use the keyboard for spaces and deletion.
 
-The model supports 26 still-image letter classes, not full sign-language translation; letters requiring motion may not be reliable. Camera access works on localhost; the browser must be able to reach the local Flask service.
+The model supports three still-image letter classes (`a`, `b`, and `c`), not full sign-language translation; letters requiring motion may not be reliable. Camera access works on localhost; the browser must be able to reach the local Flask service.
 
-## Retrain for your camera
+## Train the gesture classifier and no-hand rejection
 
-No classifier can guarantee perfect recognition for every camera, background, lighting condition, and signer. To adapt the MobileNetV2 classifier to your webcam:
+Start the app and use the sample controls to capture at least 30 webcam samples for each of A, B, C, and **no-hand background**. For no-hand samples, keep your hand out of the green box; vary the background and lighting you expect to use. For letter samples, select the matching letter and hold the pose in the box. Samples are saved locally under `%LOCALAPPDATA%\ChatbotGesture\webcam-dataset`.
 
-1. Start Chatbot and click **START CAMERA**.
-2. Select a letter, make that ISL hand sign, and click **CAPTURE**. Capture at least 30 varied samples per letter, changing hand position or lighting slightly. Keep the hand inside the green box. Samples are saved locally in `%LOCALAPPDATA%\ChatbotGesture\webcam-dataset\`; they are not uploaded.
-3. After capturing all 26 letters, train using both the downloaded ISL images and your webcam samples:
+Then run the trainer from this folder:
 
 ```powershell
-$dataset = Join-Path $env:LOCALAPPDATA 'ChatbotGesture\isl-dataset'
-$webcam = Join-Path $env:LOCALAPPDATA 'ChatbotGesture\webcam-dataset'
-.\.venv\Scripts\python.exe .\train_sign_model.py --dataset-dir $dataset --webcam-dir $webcam --head-epochs 8 --fine-tune-epochs 3
+.\.venv\Scripts\python.exe train_sign_model.py
 ```
 
-The trainer mixes webcam and ISL images, reserves 20% of webcam samples for a separate webcam validation score, and saves both metrics and the model under `%LOCALAPPDATA%\ChatbotGesture\`. At least five webcam images per letter are required; 30 or more varied images per letter are recommended. CPU-only training can take a long time. Restart `sign_server.py` after training to load the updated classifier. The YOLO detector is not retrained by these images because they have no bounding-box labels.
+The trainer uses the `a`, `b`, and `c` folders in `dataset - Gesture Speech` plus the four webcam sample folders, validates on held-out webcam images, and saves:
+
+```text
+models\sign_model.keras
+models\sign_model.labels.json
+```
+
+After training, stop the running `sign_server.py` process and run `start_chatbot.bat` again to load the four-class model; closing only the browser does not reload it. If the current model predates the `nothing` class, the app continues to run and the sample status indicates that no-hand rejection is not yet enabled. Training does not retrain the YOLO hand detector. The notebook `simple-training-test.ipynb` runs the same trainer.

@@ -57,30 +57,44 @@ class SignModel:
         self.np = np
         if not TRAINED_MODEL_PATH.is_file():
             raise FileNotFoundError(
-                "The trained ISL A-Z model is missing: "
-                f"{TRAINED_MODEL_PATH}. Train it with train_sign_model.py "
-                "using the ISL dataset, then restart the service."
+                "The trained gesture model is missing: "
+                f"{TRAINED_MODEL_PATH}. Run train_sign_model.py with at least "
+                "30 webcam samples for each letter and for nothing, then restart "
+                "the service."
             )
         if not TRAINED_LABELS_PATH.is_file():
             raise FileNotFoundError(
-                f"Trained ISL model labels are missing: {TRAINED_LABELS_PATH}"
+                f"Trained gesture model labels are missing: {TRAINED_LABELS_PATH}"
             )
         self.labels = json.loads(
             TRAINED_LABELS_PATH.read_text(encoding="utf-8")
         )
-        if self.labels != list("abcdefghijklmnopqrstuvwxyz"):
+        expected_labels = [*list("abc"), "nothing"]
+        if self.labels not in (list("abc"), expected_labels):
             raise RuntimeError(
-                "The configured sign model is not labeled with lowercase ISL "
-                "letters a-z."
+                "The gesture model must be labeled with lowercase letters a, b, "
+                "and c, optionally followed by nothing."
             )
+        self.no_hand_class_enabled = self.labels == expected_labels
         self.trained_model = tf.keras.models.load_model(
             TRAINED_MODEL_PATH,
             compile=False,
         )
         if self.trained_model.output_shape[-1] != len(self.labels):
             raise RuntimeError(
-                "Trained model output count does not match its ISL labels file."
+                "Trained model output count does not match its gesture labels file."
             )
+        input_shape = self.trained_model.input_shape
+        if (
+            len(input_shape) != 4
+            or input_shape[-1] != 3
+            or any(dimension is None for dimension in input_shape[1:3])
+        ):
+            raise RuntimeError(
+                "The trained gesture model must have a fixed-height, fixed-width "
+                "RGB input."
+            )
+        self.image_size = tuple(int(dimension) for dimension in input_shape[1:3])
         if not YOLO_HAND_MODEL_PATH.is_file():
             raise FileNotFoundError(
                 "The YOLO11n hand detector is missing: "
@@ -93,7 +107,7 @@ class SignModel:
         self.lock = threading.Lock()
         print(
             f"Loaded YOLO11n hand detector from {YOLO_HAND_MODEL_PATH} and "
-            f"ISL A-Z classifier from {TRAINED_MODEL_PATH}."
+            f"Gesture Speech classifier from {TRAINED_MODEL_PATH}."
         )
 
     def predict(self, image_bytes):
@@ -115,7 +129,7 @@ class SignModel:
             detections = self.hand_detector.predict(
                 source=self.np.ascontiguousarray(image_array[:, :, ::-1]),
                 imgsz=640,
-                conf=0.35,
+                conf=0.2,
                 verbose=False,
             )[0]
 
@@ -159,15 +173,14 @@ class SignModel:
         image_bytes = image_buffer.getvalue()
 
         image = self.tf.io.decode_jpeg(image_bytes, channels=3)
-        image = self.tf.image.resize(image, (160, 160))
+        image = self.tf.image.resize(image, self.image_size)
         with self.lock:
             scores = self.trained_model(
                 self.tf.expand_dims(image, axis=0),
                 training=False,
             ).numpy()[0]
         prediction = self._format_prediction(scores)
-        prediction["hand_detected"] = True
-        prediction["hands"] = detected_hands
+        prediction["hands"] = detected_hands if prediction["hand_detected"] else []
         return prediction
 
     def _format_prediction(self, scores):
@@ -177,10 +190,12 @@ class SignModel:
             )
         best_indices = scores.argsort()[-3:][::-1]
         best_index = int(best_indices[0])
+
+        label = self.labels[best_index]
         return {
-            "label": self.labels[best_index],
+            "label": label,
             "confidence": float(scores[best_index]),
-            "hand_detected": True,
+            "hand_detected": label != "nothing",
             "alternatives": [
                 {
                     "label": self.labels[int(index)],
@@ -201,6 +216,9 @@ def status():
     return jsonify(
         ready=model is not None,
         error=None if model is not None else "Sign model has not loaded.",
+        no_hand_class_enabled=(
+            bool(model and model.no_hand_class_enabled)
+        ),
     )
 
 
@@ -228,7 +246,7 @@ def webcam_sample_counts():
             1
             for path in (WEBCAM_DATASET_DIR / label).glob("*.jpg")
         )
-        for label in "abcdefghijklmnopqrstuvwxyz"
+        for label in (*"abc", "nothing")
     }
     return jsonify(counts=counts, total=sum(counts.values()))
 
@@ -237,8 +255,8 @@ def webcam_sample_counts():
 def collect_webcam_sample():
     label = request.form.get("label", "")
     image_file = request.files.get("image")
-    if len(label) != 1 or label not in "abcdefghijklmnopqrstuvwxyz":
-        return jsonify(error="Choose a letter from a to z."), 400
+    if label not in {*"abc", "nothing"}:
+        return jsonify(error="Choose a letter from a to c or nothing."), 400
     if image_file is None or image_file.mimetype != "image/jpeg":
         return jsonify(error="Send a JPEG webcam image."), 415
 

@@ -35,6 +35,7 @@
     color: var(--text-primary);
     font-family: 'Rajdhani', sans-serif;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -44,7 +45,6 @@
       radial-gradient(ellipse at 60% 80%, rgba(180, 0, 255, 0.08) 0%, transparent 50%);
   }
 
-  /* HEADER */
   .header {
     background: rgba(10, 0, 25, 0.97);
     border-bottom: 1px solid var(--border);
@@ -272,7 +272,6 @@
     letter-spacing: 0.5px;
   }
 
-  /* LEFT PANEL */
   .left-panel {
     width: 220px;
     padding: 16px;
@@ -394,7 +393,6 @@
     color: var(--accent-cyan);
   }
 
-  /* Language */
   .lang-select {
     background: rgba(0, 5, 30, 0.8);
     border: 1px solid var(--border);
@@ -416,7 +414,6 @@
 
   .lang-select:focus { border-color: var(--accent-purple); }
 
-  /* CENTER */
   .center-panel {
     flex: 1;
     display: flex;
@@ -428,7 +425,6 @@
     overflow: hidden;
   }
 
-  /* Ambient background grid */
   .center-panel::before {
     content: '';
     position: absolute;
@@ -441,7 +437,6 @@
     z-index: 0;
   }
 
-  /* Corner scan brackets */
   .scan-corner {
     position: absolute;
     width: 24px;
@@ -497,7 +492,6 @@
     border-radius: 50%;
   }
 
-  /* Outermost ring - purple/magenta gradient spin */
   .face-ring-outer {
     inset: -8px;
     border: 3px solid transparent;
@@ -507,14 +501,12 @@
     filter: drop-shadow(0 0 8px rgba(180, 79, 255, 0.5));
   }
 
-  /* Dashed orbit ring */
   .face-ring-dashed {
     inset: 10px;
     border: 1px dashed rgba(0, 229, 255, 0.25);
     animation: spin 25s linear infinite reverse;
   }
 
-  /* Bright thin accent ring */
   .face-ring-accent {
     inset: 2px;
     border: 2px solid transparent;
@@ -524,7 +516,6 @@
     filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
   }
 
-  /* Middle glow ring */
   .face-ring-mid {
     inset: 18px;
     border: 1.5px solid rgba(180, 79, 255, 0.3);
@@ -706,7 +697,6 @@
 
   .footer-text span { color: var(--accent-magenta); }
 
-  /* RIGHT PANEL */
   .right-panel {
     width: 285px;
     display: flex;
@@ -834,7 +824,6 @@
     text-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
   }
 
-  /* Status dot */
   .status-dot {
     width: 7px;
     height: 7px;
@@ -854,7 +843,6 @@
     50% { opacity: 0.3; }
   }
 
-  /* AI Response */
   .ai-response-panel {
     flex: 0 0 auto;
     display: flex;
@@ -908,7 +896,6 @@
 
   .speaker-icon:hover { color: var(--accent-cyan); }
 
-  /* Homework */
   .homework-panel {
     flex: 1;
     padding: 14px;
@@ -942,7 +929,6 @@
   .hw-steps .step-label { color: var(--accent-cyan); font-weight: 600; }
   .hw-steps .step-val { color: var(--accent-purple); }
 
-  /* Loading */
   .loading-dots {
     display: inline-flex;
     gap: 4px;
@@ -965,12 +951,10 @@
     40% { transform: scale(1.2); opacity: 1; }
   }
 
-  /* Scrollbar styling for left panel */
   .left-panel::-webkit-scrollbar { width: 3px; }
   .left-panel::-webkit-scrollbar-track { background: transparent; }
   .left-panel::-webkit-scrollbar-thumb { background: var(--text-dim); }
 
-  /* Scan line effect */
   .scanlines {
     position: fixed;
     inset: 0;
@@ -985,7 +969,6 @@
     z-index: 1000;
   }
 
-  /* Thinking animation */
   @keyframes thinking {
     0% { opacity: 1; }
     50% { opacity: 0.3; }
@@ -993,6 +976,17 @@
   }
 
   .thinking { animation: thinking 1s ease-in-out infinite; }
+
+  @media (max-width: 1100px) and (min-width: 901px) {
+    .nav,
+    .left-panel {
+      display: none;
+    }
+
+    .right-panel {
+      width: 260px;
+    }
+  }
 
   @media (max-width: 900px) {
     .main-layout {
@@ -1066,7 +1060,6 @@
 
 <div class="scanlines"></div>
 
-<!-- HEADER -->
 <div class="header">
   <div class="logo-area">
     <div class="logo-icon">
@@ -1091,7 +1084,7 @@
 
   <div class="header-center">
     <div class="voice-bar-container">
-      <span class="voice-status" id="voiceStatus">Listening...</span>
+      <span class="voice-status" id="voiceStatus">Ready</span>
       <div class="wave-bars" id="headerWave"></div>
     </div>
   </div>
@@ -1102,17 +1095,15 @@
       <div class="date" id="dateDisplay">Loading...</div>
     </div>
     <div class="header-controls">
-      <button class="ctrl-btn">—</button>
-      <button class="ctrl-btn">⬜</button>
-      <button class="ctrl-btn close">✕</button>
+      <button class="ctrl-btn" type="button" onclick="toggleWaveform()" title="Toggle waveform">—</button>
+      <button class="ctrl-btn" type="button" onclick="document.documentElement.requestFullscreen?.()" title="Fullscreen">⬜</button>
+      <button class="ctrl-btn close" type="button" onclick="window.close()" title="Close">✕</button>
     </div>
   </div>
 </div>
 
-<!-- MAIN -->
 <div class="main-layout">
 
-  <!-- LEFT NAV -->
   <nav class="nav">
     <div class="nav-item active" onclick="setNav(this)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -1165,9 +1156,7 @@
     </div>
   </nav>
 
-  <!-- LEFT PANEL -->
   <div class="left-panel">
-    <!-- System Status -->
     <div class="panel-section">
       <div class="section-title">SYSTEM STATUS</div>
       <div class="status-ring">
@@ -1188,7 +1177,6 @@
       </div>
     </div>
 
-    <!-- Quick Commands -->
     <div class="panel-section">
       <div class="section-title">QUICK COMMANDS</div>
       <button class="cmd-btn" onclick="quickCmd('Open YouTube')">
@@ -1213,7 +1201,6 @@
       </button>
     </div>
 
-    <!-- Language -->
     <div class="panel-section">
       <div class="section-title">LANGUAGE</div>
       <select class="lang-select">
@@ -1228,7 +1215,6 @@
     </div>
   </div>
 
-  <!-- CENTER PANEL -->
   <div class="center-panel">
     <div class="scan-corner tl"></div>
     <div class="scan-corner tr"></div>
@@ -1250,7 +1236,7 @@
           </div>
         </div>
         <div class="face-label">CHATBOT</div>
-        <div class="face-subtitle" id="faceSubtitle">ERROR OCCURRED</div>
+        <div class="face-subtitle" id="faceSubtitle">How can I help you, Sir?</div>
       </div>
     </div>
 
@@ -1259,19 +1245,18 @@
       <div class="controls-row">
         <button class="ctrl-circle" onclick="toggleKeyboard()" title="Keyboard">⌨</button>
         <button class="ctrl-circle mic-btn" id="micBtn" onclick="toggleMic()" title="Microphone">🎙</button>
+        <button class="ctrl-circle" onclick="speakTypedText()" title="Speak typed text">🔊</button>
         <button class="ctrl-circle" onclick="toggleWaveform()" title="Waveform">🔊</button>
       </div>
       <div class="input-row">
         <input type="text" class="main-input" id="mainInput" placeholder="Ask me anything..." onkeydown="handleKey(event)"/>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
       </div>
-      <div class="footer-text">Chatbot Assistant v2.0.0 &nbsp;|&nbsp; Developed with <span>♥</span> by Developer</div>
+      <div class="footer-text">Chatbot Assistant v2.0.0 &nbsp;|&nbsp; Gesture &amp; AI Control</div>
     </div>
   </div>
 
-  <!-- RIGHT PANEL -->
   <div class="right-panel">
-    <!-- Gesture Control -->
     <div class="right-section">
       <div class="right-section-title">
         <span>GESTURE CONTROL</span>
@@ -1295,51 +1280,27 @@
           <option value="a">Collect letter A</option>
           <option value="b">Collect letter B</option>
           <option value="c">Collect letter C</option>
-          <option value="d">Collect letter D</option>
-          <option value="e">Collect letter E</option>
-          <option value="f">Collect letter F</option>
-          <option value="g">Collect letter G</option>
-          <option value="h">Collect letter H</option>
-          <option value="i">Collect letter I</option>
-          <option value="j">Collect letter J</option>
-          <option value="k">Collect letter K</option>
-          <option value="l">Collect letter L</option>
-          <option value="m">Collect letter M</option>
-          <option value="n">Collect letter N</option>
-          <option value="o">Collect letter O</option>
-          <option value="p">Collect letter P</option>
-          <option value="q">Collect letter Q</option>
-          <option value="r">Collect letter R</option>
-          <option value="s">Collect letter S</option>
-          <option value="t">Collect letter T</option>
-          <option value="u">Collect letter U</option>
-          <option value="v">Collect letter V</option>
-          <option value="w">Collect letter W</option>
-          <option value="x">Collect letter X</option>
-          <option value="y">Collect letter Y</option>
-          <option value="z">Collect letter Z</option>
+          <option value="nothing">Collect no-hand background</option>
         </select>
         <button class="gesture-button" id="gestureCaptureButton" onclick="captureGestureSample()" disabled>CAPTURE</button>
       </div>
       <div class="gesture-hint" id="gestureSampleStatus" aria-live="polite">Start the camera to collect labeled webcam samples.</div>
-      <div class="gesture-hint">Hold each sign inside the green box. Capture at least 30 varied samples per letter, changing hand position or lighting slightly; avoid duplicate shots. These samples stay on this computer and can fine-tune the ISL classifier. The green-box detector uses YOLO11n.</div>
-      <div class="gesture-hint">For live typing, match an ISL letter pose and hold still in bright light. Uncertain predictions are ignored.</div>
+      <div class="gesture-hint">For now, only letters A, B, and C are supported. Hold each sign inside the green box. The green-box detector uses YOLO11n.</div>
+      <div class="gesture-hint">Collect at least 30 samples for A, B, C, and no-hand backgrounds, then run train_sign_model.py and restart Chatbot to enable no-hand rejection. Vary backgrounds and lighting; keep your hand out of the green box for no-hand samples.</div>
+      <div class="gesture-hint">Match an A, B, or C pose and hold still in bright light. Uncertain predictions are ignored.</div>
     </div>
 
-    <!-- AI Response -->
     <div class="ai-response-panel">
       <div class="right-section-title">
         <span>AI RESPONSE</span>
         <span class="speaker-icon" onclick="speakResponse()" title="Speak">🔊</span>
       </div>
       <div class="response-text" id="responseText">
-        Connection error, Sir.<br>
-        Please check your network.
+        Ready to assist you, Sir.
       </div>
       <div class="response-wave" id="responseWave"></div>
     </div>
 
-    <!-- Homework Solver -->
     <div class="homework-panel">
       <div class="right-section-title">HOMEWORK SOLVER</div>
       <div id="homeworkContent">
@@ -1366,7 +1327,6 @@
 </div>
 
 <script>
-// ============== CLOCK ==============
 function updateClock() {
   const now = new Date();
   const h = String(now.getHours()).padStart(2,'0');
@@ -1380,7 +1340,6 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// ============== WAVE BARS ==============
 function createWaveBars(containerId, count, animated) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -1402,7 +1361,6 @@ function setWaveActive(id, active) {
   bars.forEach(b => { if (active) b.classList.add('active'); else b.classList.remove('active'); });
 }
 
-// ============== FACE CANVAS ==============
 const faceCanvas = document.getElementById('faceCanvas');
 const fCtx = faceCanvas.getContext('2d');
 let facePhase = 0;
@@ -1412,7 +1370,6 @@ function drawFace() {
   const w = faceCanvas.width, h = faceCanvas.height;
   fCtx.clearRect(0, 0, w, h);
 
-  // Background
   const bgGrad = fCtx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
   bgGrad.addColorStop(0, 'rgba(40, 0, 100, 0.6)');
   bgGrad.addColorStop(0.6, 'rgba(10, 0, 40, 0.8)');
@@ -1420,12 +1377,10 @@ function drawFace() {
   fCtx.fillStyle = bgGrad;
   fCtx.fillRect(0, 0, w, h);
 
-  // Scan line
   const scanY = ((facePhase * 18) % h);
   fCtx.fillStyle = 'rgba(180, 79, 255, 0.04)';
   fCtx.fillRect(0, scanY, w, 2);
 
-  // Grid lines
   fCtx.strokeStyle = 'rgba(180, 79, 255, 0.06)';
   fCtx.lineWidth = 0.5;
   for (let x = 0; x < w; x += 22) {
@@ -1438,7 +1393,6 @@ function drawFace() {
   const cx = w/2, cy = h/2;
   const breathe = Math.sin(facePhase * 0.7) * 4;
 
-  // Face oval
   fCtx.beginPath();
   fCtx.ellipse(cx, cy + 5, 62 + breathe * 0.3, 78 + breathe * 0.3, 0, 0, Math.PI * 2);
   const faceGrad = fCtx.createRadialGradient(cx, cy, 0, cx, cy, 80);
@@ -1451,7 +1405,6 @@ function drawFace() {
   fCtx.lineWidth = 1;
   fCtx.stroke();
 
-  // Eyes
   const eyeY = cy - 12 + Math.sin(facePhase * 0.8) * 2;
   const eyeOffX = 22;
   const eyeGlow = 0.7 + 0.3 * Math.sin(facePhase * 1.5);
@@ -1459,14 +1412,12 @@ function drawFace() {
   [-eyeOffX, eyeOffX].forEach(dx => {
     const ex = cx + dx;
 
-    // Outer eye ring
     fCtx.beginPath();
     fCtx.ellipse(ex, eyeY, 16, 10, 0, 0, Math.PI * 2);
     fCtx.strokeStyle = `rgba(0, 229, 255, ${0.5 * eyeGlow})`;
     fCtx.lineWidth = 1;
     fCtx.stroke();
 
-    // Inner iris
     fCtx.beginPath();
     fCtx.ellipse(ex, eyeY, 10, 7, 0, 0, Math.PI * 2);
     const irisGrad = fCtx.createRadialGradient(ex, eyeY, 0, ex, eyeY, 10);
@@ -1479,13 +1430,11 @@ function drawFace() {
     fCtx.lineWidth = 1.2;
     fCtx.stroke();
 
-    // Pupil glow
     fCtx.beginPath();
     fCtx.arc(ex, eyeY, 4, 0, Math.PI * 2);
     fCtx.fillStyle = `rgba(0, 229, 255, ${0.8 * eyeGlow})`;
     fCtx.fill();
 
-    // Eye glow effect
     const eyeGlowGrad = fCtx.createRadialGradient(ex, eyeY, 0, ex, eyeY, 22);
     eyeGlowGrad.addColorStop(0, `rgba(0, 229, 255, ${0.15 * eyeGlow})`);
     eyeGlowGrad.addColorStop(1, 'transparent');
@@ -1495,7 +1444,6 @@ function drawFace() {
     fCtx.fill();
   });
 
-  // Nose bridge
   fCtx.beginPath();
   fCtx.moveTo(cx, eyeY + 12);
   fCtx.lineTo(cx - 8, cy + 10);
@@ -1504,7 +1452,6 @@ function drawFace() {
   fCtx.lineWidth = 0.8;
   fCtx.stroke();
 
-  // Mouth
   const mouthY = cy + 28;
   fCtx.beginPath();
   fCtx.moveTo(cx - 20, mouthY);
@@ -1513,7 +1460,6 @@ function drawFace() {
   fCtx.lineWidth = 1.5;
   fCtx.stroke();
 
-  // Forehead details
   fCtx.strokeStyle = 'rgba(180, 79, 255, 0.2)';
   fCtx.lineWidth = 0.8;
   fCtx.beginPath();
@@ -1521,7 +1467,6 @@ function drawFace() {
   fCtx.lineTo(cx + 30, cy - 55);
   fCtx.stroke();
 
-  // Cheek circuit lines
   [[-1, 1], [1, 1]].forEach(([sx, sy]) => {
     fCtx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
     fCtx.lineWidth = 0.7;
@@ -1536,7 +1481,6 @@ function drawFace() {
 }
 drawFace();
 
-// ============== GESTURE CANVAS ==============
 const gestureCanvas = document.getElementById('gestureCanvas');
 const gCtx = gestureCanvas.getContext('2d');
 const gestureVideo = document.getElementById('gestureVideo');
@@ -1552,6 +1496,7 @@ let gesturePredictionWindow = [];
 let gestureLastTypedLabel = '';
 let gestureHands = [];
 let gestureNeutralFrames = 0;
+let gestureNoHandClassEnabled = false;
 const gestureConfidenceThreshold = 0.5;
 const gestureConfidenceMargin = 0.14;
 const gesturePredictionWindowSize = 9;
@@ -1633,7 +1578,11 @@ async function refreshGestureSampleCounts() {
     gestureSampleCounts = result.counts || {};
     const label = document.getElementById('gestureSampleLabel').value;
     const count = Number(gestureSampleCounts[label] || 0);
-    statusElement.textContent = `Webcam samples for ${label.toUpperCase()}: ${count}/30 minimum · ${result.total} total`;
+    const noHandCount = Number(gestureSampleCounts.nothing || 0);
+    const modelStatus = gestureNoHandClassEnabled
+      ? 'No-hand rejection enabled.'
+      : `No-hand rejection disabled: ${noHandCount}/30 background samples; retrain after collecting all four classes.`;
+    statusElement.textContent = `Webcam samples for ${label === 'nothing' ? 'no-hand' : label.toUpperCase()}: ${count}/30 minimum · ${result.total} total · ${modelStatus}`;
   } catch (error) {
     statusElement.textContent = `Sample count unavailable: ${error.message}`;
   }
@@ -1648,22 +1597,8 @@ async function captureGestureSample() {
     return;
   }
   const region = getGestureRegion();
-  const handInsideInput = gestureHands.some(hand => {
-    if (!hand.box) return false;
-    const centerX = ((hand.box[0] + hand.box[2]) / 2) * gestureVideo.videoWidth;
-    const centerY = ((hand.box[1] + hand.box[3]) / 2) * gestureVideo.videoHeight;
-    return centerX >= region.x
-      && centerX <= region.x + region.side
-      && centerY >= region.y
-      && centerY <= region.y + region.side;
-  });
-  if (!handInsideInput) {
-    statusElement.textContent = 'YOLO has not detected a hand. Center the sign inside the green box and try again.';
-    return;
-  }
-
   button.disabled = true;
-  statusElement.textContent = `Saving webcam sample for ${label.toUpperCase()}...`;
+  statusElement.textContent = `Saving webcam sample for ${label === 'nothing' ? 'no-hand background' : label.toUpperCase()}...`;
   try {
     gestureSampleCanvas.width = 400;
     gestureSampleCanvas.height = 400;
@@ -1689,7 +1624,8 @@ async function captureGestureSample() {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Could not save webcam sample.');
     gestureSampleCounts[label] = result.count;
-    statusElement.textContent = `Saved ${label.toUpperCase()} sample ${result.count}/30 minimum · ${result.total_bytes} bytes`;
+    const sampleLabel = label === 'nothing' ? 'no-hand' : label.toUpperCase();
+    statusElement.textContent = `Saved ${sampleLabel} sample ${result.count}/30 minimum · ${result.total_bytes} bytes`;
   } catch (error) {
     statusElement.textContent = `Sample capture failed: ${error.message}`;
   } finally {
@@ -1715,6 +1651,7 @@ async function startGestureControl() {
     if (!statusResponse.ok || !status.ready) {
       throw new Error(status.error || 'Sign model is not ready. Start the local gesture server.');
     }
+    gestureNoHandClassEnabled = Boolean(status.no_hand_class_enabled);
 
     const cameraSelect = document.getElementById('gestureCameraSelect');
     const selectedDeviceId = cameraSelect.value;
@@ -1991,7 +1928,6 @@ function handleGesturePrediction(result) {
   gestureLastTypedLabel = leadingLabel;
 }
 
-// ============== NAV ==============
 function setNav(el) {
   document.querySelectorAll('.nav-item').forEach(n => {
     n.classList.remove('active');
@@ -2000,9 +1936,22 @@ function setNav(el) {
     n.style.background = '';
   });
   el.classList.add('active');
+  const destination = el.textContent.trim();
+  if (destination === 'Chat') {
+    document.getElementById('mainInput').focus();
+  } else if (destination === 'Homework') {
+    document.querySelector('.homework-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else if (destination === 'Gesture') {
+    document.querySelector('.right-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (destination === 'Language') {
+    document.querySelector('.lang-select')?.focus();
+  } else if (destination === 'System') {
+    document.querySelector('.left-panel')?.scrollTo({ top: 0, behavior: 'smooth' });
+  } else if (destination === 'Exit') {
+    window.close();
+  }
 }
 
-// ============== SPEECH ==============
 let isSpeaking = false;
 let speechSynth = window.speechSynthesis;
 
@@ -2030,7 +1979,17 @@ function speakResponse() {
   speak(text);
 }
 
-// ============== MIC ==============
+function speakTypedText() {
+  const text = document.getElementById('mainInput').value.trim();
+  if (!text) {
+    document.getElementById('voiceStatus').textContent = 'Type something to speak.';
+    document.getElementById('mainInput').focus();
+    return;
+  }
+  document.getElementById('voiceStatus').textContent = 'Speaking typed text...';
+  speak(text);
+}
+
 let isListening = false;
 let recognition = null;
 let speechInputStart = '';
@@ -2079,7 +2038,7 @@ if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     if (!speechRecognitionMessage) {
       document.getElementById('voiceStatus').textContent = speechTranscriptReceived
         ? 'Speech typed. Press send to submit.'
-        : 'Listening...';
+        : 'Ready';
     }
   };
 }
@@ -2118,7 +2077,6 @@ function toggleWaveform() {
   bars.forEach(b => b.classList.toggle('active'));
 }
 
-// ============== AI API ==============
 let conversationHistory = [];
 
 async function callChatbotAI(userMessage) {
@@ -2185,7 +2143,7 @@ async function sendMessage() {
   }
 
   document.getElementById('sendBtn').disabled = false;
-  document.getElementById('voiceStatus').textContent = 'Listening...';
+  document.getElementById('voiceStatus').textContent = 'Ready';
   setWaveActive('bottomWave', false);
 }
 
@@ -2243,7 +2201,6 @@ setTimeout(() => {
   setWaveActive('headerWave', true);
 }, 800);
 
-// Animate header wave continuously
 setInterval(() => {
   if (!isSpeaking && !isListening) {
     const bars = document.getElementById('headerWave').querySelectorAll('.wave-bar');
@@ -2252,9 +2209,18 @@ setInterval(() => {
 }, 180);
 
 if (location.protocol === 'https:' || ['127.0.0.1', 'localhost'].includes(location.hostname)) {
-  window.addEventListener('load', () => {
-    setTimeout(startGestureControl, 1000);
-  }, { once: true });
+  const startGestureControlOnOpen = () => {
+    setTimeout(() => {
+      if (!gestureStream && !document.getElementById('gestureStartButton').disabled) {
+        startGestureControl();
+      }
+    }, 1000);
+  };
+  if (document.readyState === 'complete') {
+    startGestureControlOnOpen();
+  } else {
+    window.addEventListener('load', startGestureControlOnOpen, { once: true });
+  }
 }
 </script>
 </body>
